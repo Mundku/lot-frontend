@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LOT • Lottery</title>
+
+  <style>
+    :root{
+      --bg:#f8f8f8;
+      --card:#ffffff;
+      --text:#111;
+      --muted:#666;
+      --header:#000;
+      --line:#e9e9e9;
+      --soft:#f1f1f1;
+      --shadow: 0 14px 36px rgba(0,0,0,.14);
+
+      --btn:#111;
+      --btnText:#fff;
+
+      --pillBg:#f2f2f2;
+      --pillText:#333;
+
+      --okBg:#e9f7ef;
+      --okText:#145a32;
+      --badBg:#fdecea;
+      --badText:#7a1f1f;
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text)}
+    a{text-decoration:none;color:inherit}
+    img{display:block}
+    ::placeholder{color:var(--muted)}
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:30;
+      background:var(--header); color:#fff;
+      padding:14px 20px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .logo a{display:flex;align-items:center;gap:10px;color:#fff;font-weight:1000;letter-spacing:1px}
+    .logo img{width:36px;height:36px;border-radius:10px;object-fit:cover}
+    .logo span{font-size:18px}
+
+    .actions{display:flex; gap:8px; align-items:center}
+    .dropbtn,.modebtn{
+      background:transparent;color:#fff;
+      border:1px solid rgba(255,255,255,.25);
+      padding:10px 14px;border-radius:999px;
+      font-size:14px;font-weight:900;cursor:pointer;
+    }
+    .dropbtn:hover,.modebtn:hover{background:rgba(255,255,255,.08)}
+
+    /* Desktop dropdown */
+    .dropdown{position:relative}
+    .dropdown-menu{
+      display:none;
+      position:absolute; right:0; top:calc(100% + 10px);
+      width:260px;
+      background:var(--card); color:var(--text);
+      border-radius:14px; overflow:hidden;
+      box-shadow: 0 14px 40px rgba(0,0,0,.25);
+      border:1px solid var(--line);
+      z-index:40;
+    }
+    .dropdown-menu a{
+      display:block; padding:14px 16px;
+      color:var(--text); font-weight:1000; font-size:14px;
+      border-bottom:1px solid var(--line);
+    }
+    .dropdown-menu a:last-child{border-bottom:none}
+    .dropdown-menu a:hover{background:var(--soft)}
+    .dropdown.active .dropdown-menu{display:block}
+
+    /* Mobile drawer (75%) */
+    .backdrop{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.35);
+      opacity:0; pointer-events:none;
+      transition:opacity .2s ease;
+      z-index:45;
+    }
+    .backdrop.show{opacity:1; pointer-events:auto}
+
+    .drawer{
+      position:fixed; top:0; right:0; height:100vh;
+      width:75vw; max-width:360px;
+      background:var(--card);
+      transform:translateX(100%);
+      transition:transform .22s ease;
+      box-shadow:-10px 0 30px rgba(0,0,0,.25);
+      z-index:50;
+      display:flex; flex-direction:column;
+      border-left:1px solid var(--line);
+    }
+    .drawer.open{transform:translateX(0)}
+    .drawer-head{
+      height:64px;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 16px;
+      border-bottom:1px solid var(--line);
+      font-weight:1000;
+      color:var(--text);
+    }
+    .drawer-close{
+      width:36px;height:36px;border-radius:999px;
+      border:1px solid var(--line);
+      background:transparent;
+      cursor:pointer;
+      font-size:18px;
+      color:var(--text);
+    }
+    .drawer-body{padding:12px}
+    .drawer-body a{
+      display:block;
+      padding:16px 14px;
+      border-radius:12px;
+      font-weight:1000;
+      color:var(--text);
+    }
+    .drawer-body a:hover{background:var(--soft)}
+
+    /* Common */
+    .pill{
+      display:inline-block;
+      padding:6px 12px;
+      border-radius:999px;
+      background:var(--pillBg);
+      color:var(--pillText);
+      font-size:12px;
+      font-weight:1000;
+    }
+
+    /* Hero */
+    .hero{
+      min-height:60vh;
+      background:url("img/main background of the phases.jpg") center/cover no-repeat;
+      display:flex; align-items:center; padding:56px 20px; position:relative;
+    }
+    .hero::after{
+      content:""; position:absolute; inset:0;
+      background:linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.25));
+    }
+    .hero-content{
+      position:relative; max-width:640px;
+      background:rgba(0,0,0,.55); backdrop-filter: blur(6px);
+      padding:28px 26px; border-radius:16px; color:#fff;
+      box-shadow:0 14px 40px rgba(0,0,0,.35);
+    }
+    .hero-content h2{font-size:40px;line-height:1.05;margin-bottom:10px;letter-spacing:-.5px}
+    .hero-content p{line-height:1.6;color:#eaeaea;margin-bottom:14px}
+    .hero-cta{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .hero-cta a{
+      display:inline-block;
+      padding:12px 18px;
+      border-radius:999px;
+      font-weight:1000;
+      border:1px solid rgba(255,255,255,.22);
+      background:rgba(255,255,255,.12);
+      color:#fff;
+    }
+    .hero-cta a.primary{
+      background:#fff;
+      color:#111;
+      border-color:#fff;
+    }
+
+    /* Mission */
+    .mission{padding:28px 20px}
+    .mission-wrap{
+      max-width:1100px;margin:0 auto;
+      display:grid;grid-template-columns:1fr 1fr;gap:24px
+    }
+    .mission-card{
+      background:var(--card);
+      border-radius:18px;
+      padding:26px;
+      box-shadow:0 10px 28px rgba(0,0,0,.10);
+      border:1px solid var(--line);
+    }
+    .mission-card.alt{
+      background:var(--header);
+      color:#fff;
+      border-color:var(--header);
+    }
+    .mission-card h2{margin:10px 0 8px;letter-spacing:-.4px}
+    .mission-card p{margin:0;color:var(--muted);line-height:1.7}
+    .mission-card.alt p{color:rgba(255,255,255,.82)}
+    .mission-card.alt .pill{background:rgba(255,255,255,.14); color:#fff}
+
+    /* Campaign cards */
+    .section-title{
+      max-width:1100px;
+      margin:0 auto;
+      padding:6px 20px 0;
+    }
+    .section-title h2{
+      margin:10px 0 8px;
+      letter-spacing:-.35px;
+    }
+    .section-title p{color:var(--muted);line-height:1.6}
+
+    .campaigns{
+      padding:18px 20px 40px;
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(240px,1fr));
+      gap:24px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+    .card{
+      position:relative;
+      background:var(--card);
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      box-shadow:0 8px 24px rgba(0,0,0,.12);
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover{transform:translateY(-4px); box-shadow:0 16px 40px rgba(0,0,0,.16)}
+    .card img{width:100%; height:170px; object-fit:cover}
+    .card-content{padding:16px}
+    .card-content h3{margin-bottom:6px;letter-spacing:-.2px}
+    .card-content p{font-size:14px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+
+    .badge{
+      position:absolute; top:12px; left:12px;
+      background:var(--btn); color:var(--btnText);
+      padding:6px 10px; border-radius:999px;
+      font-size:12px; font-weight:1000;
+    }
+
+    .progress{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin:6px 0 8px}
+    .progress span{display:block;height:100%;background:linear-gradient(90deg,#6ee7ff,#7cffc4)}
+
+
+    .sold{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:1000;
+      margin-bottom:8px;
+    }
+
+    .card-cta{display:flex;gap:10px}
+    .card-cta button{
+      flex:1;
+      border:none;
+      border-radius:999px;
+      padding:10px 12px;
+      font-weight:1000;
+      cursor:pointer;
+      background:var(--btn);
+      color:var(--btnText);
+    }
+    .card-cta .ghost{
+      background:transparent;
+      color:var(--text);
+      border:1px solid var(--line);
+    }
+    .card-cta .ghost:hover{background:var(--soft)}
+
+    /* Winners + Archive */
+    .grid-2{
+      max-width:1100px;
+      margin:0 auto;
+      padding:18px 20px 40px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:24px;
+    }
+    .panel{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .panel h3{margin:10px 0 10px;letter-spacing:-.2px}
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:10px;
+    }
+    .row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:transparent;
+    }
+    .row .meta{
+      display:flex; flex-direction:column; gap:2px;
+    }
+    .row .meta b{font-size:14px}
+    .row .meta span{font-size:12px; color:var(--muted); font-weight:900}
+    .tag{
+      font-size:12px;
+      font-weight:1000;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:var(--soft);
+    }
+
+    /* About / Handiv / Check */
+    .about, .handiv, .check-lottery{padding:52px 20px}
+    .wrap{
+      max-width:1100px;margin:0 auto;
+      display:grid;grid-template-columns:1.1fr .9fr;
+      gap:24px;align-items:center;
+    }
+    .wrap h2{margin:10px 0 10px;letter-spacing:-.35px}
+    .wrap p{margin:0 0 12px;color:var(--muted);line-height:1.7}
+    .media img{
+      width:100%;
+      border-radius:18px;
+      object-fit:cover;
+      box-shadow: var(--shadow);
+      border:1px solid var(--line);
+    }
+
+    /* About stats */
+    .about-stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+      margin-top:14px;
+    }
+    .stat{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px 12px;
+      text-align:center;
+      box-shadow:0 10px 26px rgba(0,0,0,.08);
+    }
+    .stat strong{display:block;font-size:20px;font-weight:1000;letter-spacing:-.3px}
+    .stat span{display:block;margin-top:3px;font-size:12px;color:var(--muted);font-weight:1000}
+
+    /* Check lottery (no image) */
+    .check-lottery .wrap{grid-template-columns:1fr}
+    .about .wrap{grid-template-columns:1fr}
+    .check-box{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:22px;
+      box-shadow: var(--shadow);
+    }
+    .check-helper{
+      margin:10px 0 14px;
+      color:var(--muted);
+      font-weight:1000;
+      font-size:12px;
+    }
+    .check-form{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+    .check-form input{
+      flex:1; min-width:220px;
+      padding:12px 14px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:transparent;
+      color:var(--text);
+      outline:none;
+    }
+    .check-form button{
+      padding:12px 18px;
+      border-radius:999px;
+      border:none;
+      background:var(--btn);
+      color:var(--btnText);
+      font-weight:1000;
+      cursor:pointer;
+    }
+    .check-result{
+      margin-top:10px;
+      padding:12px 14px;
+      border-radius:12px;
+      font-weight:1000;
+      border:1px solid var(--line);
+      background:var(--soft);
+    }
+
+    /* Modal */
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.45);
+      opacity:0; pointer-events:none;
+      transition:opacity .18s ease;
+      z-index:80;
+    }
+    .modal-backdrop.show{opacity:1; pointer-events:auto}
+
+    .modal{
+      position:fixed;
+      left:50%; top:50%;
+      transform:translate(-50%, -48%) scale(.98);
+      width:min(520px, 92vw);
+      background:var(--card);
+      color:var(--text);
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:0 30px 80px rgba(0,0,0,.35);
+      opacity:0; pointer-events:none;
+      transition:opacity .18s ease, transform .18s ease;
+      z-index:90;
+      overflow:hidden;
+    }
+    .modal.show{
+      opacity:1; pointer-events:auto;
+      transform:translate(-50%, -50%) scale(1);
+    }
+    .modal-head{
+      padding:14px 16px;
+      display:flex; justify-content:space-between; align-items:center;
+      border-bottom:1px solid var(--line);
+      font-weight:1000;
+    }
+    .modal-close{
+      width:36px;height:36px;border-radius:999px;
+      border:1px solid var(--line);
+      background:transparent;
+      cursor:pointer;
+      font-size:18px;
+      color:var(--text);
+    }
+    .modal-body{padding:16px}
+    .field{display:flex; flex-direction:column; gap:8px; margin:10px 0}
+    .field label{font-size:12px; font-weight:1000; color:var(--muted)}
+    .field input, .field select{
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:transparent;
+      color:var(--text);
+      outline:none;
+    }
+    .modal-actions{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding:14px 16px;
+      border-top:1px solid var(--line);
+      background:transparent;
+    }
+    .btn{
+      padding:12px 14px;
+      border-radius:999px;
+      border:none;
+      cursor:pointer;
+      font-weight:1000;
+      background:var(--btn);
+      color:var(--btnText);
+      flex:1;
+      min-width:160px;
+    }
+    .btn.ghost{
+      background:transparent;
+      border:1px solid var(--line);
+      color:var(--text);
+    }
+    .summary{
+      margin-top:10px;
+      padding:12px 12px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:var(--soft);
+      color:var(--text);
+      font-size:13px;
+      font-weight:900;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .pay-box{
+      margin-top:12px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+    }
+    .pay-box h4{margin:0 0 8px}
+    .qr{
+      width:100%;
+      height:180px;
+      border-radius:12px;
+      border:1px dashed var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--muted);
+      font-weight:1000;
+      background:transparent;
+    }
+    .note{font-size:12px; color:var(--muted); font-weight:900; margin-top:8px}
+    footer{
+      background:var(--header);
+      color:#aaa;
+      padding:22px 16px;
+      font-size:13px;
+      margin-top:10px;
+    }
+    .footer-wrap{
+      max-width:1100px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .footer-link{
+      color:#aaa;
+      text-decoration:underline;
+      font-weight:900;
+    }
+    .footer-socials a{
+      font-size:20px;
+      margin-left:10px;
+      display:inline-block;
+      transition:transform .15s ease, opacity .15s ease;
+    }
+    .footer-socials a:hover{
+      transform:translateY(-2px);
+      opacity:.85;
+    }
+    .footer-socials{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.footer-socials .social{
+  width:38px;
+  height:38px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.06);
+  transition:transform .15s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+}
+
+.footer-socials .social svg{
+  width:18px;
+  height:18px;
+  fill:#ddd;
+}
+
+.footer-socials .social:hover{
+  transform:translateY(-2px);
+  background:rgba(255,255,255,.12);
+  border-color:rgba(255,255,255,.28);
+  opacity:.95;
+}
+
+/* Responsive */
+    @media(max-width:900px){
+      .mission-wrap{grid-template-columns:1fr}
+      .wrap{grid-template-columns:1fr}
+      .grid-2{grid-template-columns:1fr}
+    }
+    @media(max-width:900px){
+  .dropdown-menu{display:none!important}
+}
+    @media(max-width:600px){
+      header{padding:14px 16px}
+      .hero{padding:32px 16px; min-height:auto}
+      .hero-content h2{font-size:28px}
+      .dropbtn,.modebtn{font-size:13px}
+      .logo span{font-size:16px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <a href="#top">
+      <img src="img/123.jpg" alt="LOT logo">
+      <span>LOT</span>
+    </a>
+  </div>
+
+  <div class="actions">
+    <div class="dropdown" id="dropdown">
+      <button class="dropbtn" id="menuBtn" type="button">Цэс ▾</button>
+      <div class="dropdown-menu" aria-label="Desktop menu">
+        <a href="#campaigns">Сугалаа</a>
+        <a href="#winners">Сүүлийн хожигчид</a>
+        <a href="#archive">Өмнөх сугалаа</a>
+        <a href="#about">Бидний тухай</a>
+        <a href="#handiv">LOT Handiv</a>
+        <a href="#check">Сугалаа шалгах</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile drawer -->
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Mobile menu">
+  <div class="drawer-head">
+    <div>Цэс</div>
+    <button class="drawer-close" id="closeDrawer" type="button" aria-label="Close">✕</button>
+  </div>
+  <div class="drawer-body">
+    <a href="#campaigns">Сугалаа</a>
+    <a href="#winners">Сүүлийн хожигчид</a>
+    <a href="#archive">Өмнөх сугалаа</a>
+    <a href="#about">Бидний тухай</a>
+    <a href="#handiv">LOT Handiv</a>
+    <a href="#check">Сугалаа шалгах</a>
+  </div>
+</aside>
+
+<section class="hero" id="top">
+  <div class="hero-content">
+  </div>
+</section>
+
+<section class="mission">
+  <div class="mission-wrap" style="grid-template-columns:1fr;">
+    <div class="mission-card">
+      <span class="pill">Бидний зорилго • Эрхэм зорилго</span>
+      <h2>Ил тод, шударга, найдвартай платформ</h2>
+    </div>
+  </div>
+</section>
+
+<div class="section-title" id="campaigns">
+  <span class="pill">Campaigns</span>
+  <h2>Идэвхтэй сугалаанууд</h2>
+  <p>“Тасалбар авах” дээр дарж demo төлбөр хийж, тасалбарын дугаар үүсгээрэй.</p>
+</div>
+
+<section class="campaigns">
+  <!-- Campaigns render here -->
+</section>
+
+<div class="section-title" id="winners">
+  <span class="pill">Trust</span>
+  <h2>Сүүлийн хожигчид & Архив</h2>
+  <p>Энэ хэсэг нь demo мэдээлэл (дараа нь backend/API-с татдаг болно).</p>
+</div>
+
+<section class="grid-2">
+  <div class="panel">
+    <span class="pill">Сүүлийн хожигчид</span>
+    <h3>Сүүлийн 5 хожигч</h3>
+    <div class="list" id="winnersList"></div>
+  </div>
+
+  <div class="panel" id="archive">
+    <span class="pill">Өмнөх сугалаа</span>
+    <h3>Архив</h3>
+    <div class="list" id="archiveList"></div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <div>
+      <span class="pill">Бидний тухай</span>
+      <h2>Бид хэн бэ?</h2>
+      <p>
+        Манай платформ нь хэрэглэгчдэд ил тод, ойлгомжтой, найдвартай орчинд
+        сугалаа, шагналын тоглоомд оролцох боломжийг олгох зорилготой.
+      </p>
+      <p>
+        Бид технологи, аюулгүй төлбөрийн шийдлүүдээр дамжуулж итгэлцэлд суурилсан
+        экосистем бүтээж байна.
+      </p>
+
+      <div class="about-stats">
+        <div class="stat"><strong>10,000+</strong><span>Хэрэглэгч</span></div>
+        <div class="stat"><strong>500+</strong><span>Хожил</span></div>
+        <div class="stat"><strong>24/7</strong><span>Дэмжлэг</span></div>
+      </div>
+    </div>
+</div>
+</section>
+
+<section class="handiv" id="handiv">
+  <div class="wrap">
+    <div>
+      <span class="pill">LOT Handiv</span>
+      <h2>Хандивын санаачилга</h2>
+      <p>
+        Бид ил тод боломжийг бий болгохын зэрэгцээ нийгэмд эерэг нөлөө үзүүлэх
+        хандивын санаачилгыг дэмжинэ.
+      </p>
+    </div>
+
+    <div class="media">
+      <img src="img/lot-handiv.png" alt="LOT Handiv">
+    </div>
+  </div>
+</section>
+
+<section class="check-lottery" id="check">
+  <div class="wrap">
+    <div class="check-box">
+      <span class="pill">Сугалаа шалгах</span>
+      <h2>Тасалбараа дугаараар шалгаарай</h2>
+      <p>Demo: “Тасалбар авах” хийсний дараа таны дугаар localStorage-д хадгалагдана.</p>
+
+      <div class="check-helper">✅ Дугаараа оруулаад шалгана • 🔒 Аюулгүй • ⚡ Шуурхай</div>
+
+      <form class="check-form" id="checkForm">
+        <input type="text" id="ticketInput" placeholder="LOT-1024" required>
+        <button type="submit">Шалгах</button>
+      </form>
+
+      <div class="check-result" id="checkResult" hidden></div>
+
+      <div class="check-helper" style="margin-top:12px">
+        Demo хожсон дугаарууд (систем): LOT-1024, LOT-2048, LOT-7777
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-wrap">
+    <div class="footer-left">
+      © 2026 LOT Lottery • <a class="footer-link" href="#">Terms &amp; Conditions</a>
+    </div>
+
+    <div class="footer-socials">
+  <a href="#" aria-label="Facebook" class="social">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H7v3h3v9h3v-9h3l1-3h-4v-2c0-.6.4-1 1-1z"/>
+    </svg>
+  </a>
+
+  <a href="#" aria-label="Instagram" class="social">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm10 2H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm-5 4.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2zm0 2A1.8 1.8 0 1 0 13.8 12 1.8 1.8 0 0 0 12 10.2zM17.6 6.7a.9.9 0 1 1-.9.9.9.9 0 0 1 .9-.9z"/>
+    </svg>
+  </a>
+
+  <a href="#" aria-label="YouTube" class="social">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21.6 7.2a3 3 0 0 0-2.1-2.1C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.5.4A3 3 0 0 0 2.4 7.2 31.8 31.8 0 0 0 2 12a31.8 31.8 0 0 0 .4 4.8 3 3 0 0 0 2.1 2.1c1.6.4 7.5.4 7.5.4s5.9 0 7.5-.4a3 3 0 0 0 2.1-2.1A31.8 31.8 0 0 0 22 12a31.8 31.8 0 0 0-.4-4.8zM10 15.5v-7l6 3.5-6 3.5z"/>
+    </svg>
+  </a>
+</div>
+
+  </div>
+</footer>
+
+<!-- Buy Ticket Modal -->
+<div class="modal-backdrop" id="modalBackdrop"></div>
+
+<div class="modal" id="buyModal" role="dialog" aria-modal="true" aria-label="Ticket purchase">
+  <div class="modal-head">
+    <div id="modalTitle">Тасалбар авах</div>
+    <button class="modal-close" id="modalClose" type="button" aria-label="Close">✕</button>
+  </div>
+
+  <div class="modal-body">
+    <div class="field">
+      <label>Сугалааны төрөл</label>
+      <input id="campaignName" type="text" disabled />
+    </div>
+
+    <div class="field">
+      <label>Тасалбарын тоо</label>
+      <select id="qty">
+        <option value="1">1 ширхэг</option>
+        <option value="2">2 ширхэг</option>
+        <option value="5">5 ширхэг</option>
+        <option value="10">10 ширхэг</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Утас (demo)</label>
+      <input id="phone" type="tel" placeholder="9911xxxx" />
+    </div>
+
+    <div class="summary">
+      <div>Нийт төлөх</div>
+      <div><span id="total">0</span>₮</div>
+    </div>
+
+    <div class="pay-box" id="payBox" hidden>
+      <h4>Fake payment (demo)</h4>
+      <div class="qr">QR Placeholder</div>
+      <div class="note">Demo: “Төлбөр төлсөн” дарвал тасалбарын дугаар үүснэ.</div>
+    </div>
+  </div>
+
+  <div class="modal-actions">
+    <button class="btn ghost" id="startPay" type="button">Төлбөр эхлүүлэх</button>
+    <button class="btn" id="markPaid" type="button" hidden>Төлбөр төлсөн</button>
+  </div>
+</div>
+
+<script>
+  // =====================
+  // API config
+  // =====================
+  const API_BASE = "https://lot-backend-1ktj.onrender.com/"; // Render дээрх backend хаяг
+
+  async function apiGetCampaigns(){
+    const r = await fetch(`${API_BASE}/api/campaigns`);
+    if(!r.ok) throw new Error("GET campaigns failed");
+    return await r.json();
+  }
+  async function apiGetWinners(){
+    const r = await fetch(`${API_BASE}/api/winners`);
+    if(!r.ok) throw new Error("GET winners failed");
+    return await r.json();
+  }
+  async function apiCreateOrder({ campaignId, qty, phone }){
+    const r = await fetch(`${API_BASE}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ campaignId, qty, phone })
+    });
+    const data = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(data?.error || "Order failed");
+    return data;
+  }
+
+  // =====================
+  // Menu / Drawer
+  // =====================
+  const dropdown = document.getElementById("dropdown");
+  const menuBtn = document.getElementById("menuBtn");
+
+  const drawer = document.getElementById("drawer");
+  const backdrop = document.getElementById("backdrop");
+  const closeDrawerBtn = document.getElementById("closeDrawer");
+
+  function isMobile(){ return window.matchMedia("(max-width: 720px)").matches; }
+  function openDrawer(){
+    drawer.classList.add("open");
+    backdrop.classList.add("show");
+    document.body.style.overflow = "hidden";
+  }
+  function closeDrawer(){
+    drawer.classList.remove("open");
+    backdrop.classList.remove("show");
+    document.body.style.overflow = "";
+  }
+
+  menuBtn.addEventListener("click", (e)=>{
+    e.stopPropagation();
+    if(isMobile()){
+      openDrawer();
+    }else{
+      dropdown.classList.toggle("active");
+    }
+  });
+  document.addEventListener("click", () => dropdown.classList.remove("active"));
+  closeDrawerBtn.addEventListener("click", closeDrawer);
+  backdrop.addEventListener("click", closeDrawer);
+  drawer.querySelectorAll("a").forEach(a => a.addEventListener("click", closeDrawer));
+
+  // =====================
+  // Campaign cards (API)
+  // =====================
+  let campaignsCache = [];
+  let winnersCache = [];
+
+  function safeImg(src){
+    return src || "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=60";
+  }
+
+  function renderCampaigns(campaigns){
+    const grid = document.querySelector(".campaigns");
+    if(!grid) return;
+
+    if(!Array.isArray(campaigns) || campaigns.length === 0){
+      grid.innerHTML = `<div style="opacity:.75;font-weight:900">Одоогоор campaign алга байна.</div>`;
+      return;
+    }
+
+    grid.innerHTML = campaigns.map(c => {
+      const total = Number(c.total || 0);
+      const sold = Number(c.sold || 0);
+      const remaining = total ? Math.max(0, total - sold) : 0;
+      const pct = total ? Math.max(2, Math.min(100, Math.round((sold/total)*100))) : 10;
+
+      return `
+        <div class="card" data-campaign="${c.id}" data-price="${Number(c.price||2000)}" data-total="${total}" data-sold="${sold}">
+          <span class="badge">${(c.status || "active") === "active" ? "Featured" : (c.status || "Status")}</span>
+          <img src="${safeImg(c.image)}" alt="${(c.title || c.id)}">
+          <div class="card-content">
+            <h3>${c.title || c.id}</h3>
+            <p>${c.desc || ""}</p>
+
+            <div class="progress"><span style="width:${pct}%"></span></div>
+
+            <div class="sold">Зарагдсан: <b data-sold>${sold.toLocaleString()}</b> тасалбар</div>
+            <div class="sold" style="margin-top:-4px;">Үлдсэн: <b data-remaining>${remaining.toLocaleString()}</b> тасалбар</div>
+
+            <div class="card-cta">
+              <button type="button" class="buyBtn">Тасалбар авах</button>
+              <button type="button" class="ghost">Дэлгэрэнгүй</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // =====================
+  // Winners + Archive (API)
+  // =====================
+  function renderWinnersAndArchive(winners){
+    const winnersList = document.getElementById("winnersList");
+    if(winnersList){
+      winnersList.innerHTML = "";
+      winners.slice(0,5).forEach(w => {
+        const div = document.createElement("div");
+        div.className = "row";
+        div.innerHTML = `
+          <div class="meta">
+            <b>${w.name} • ${w.prize}</b>
+            <span>${w.date} • Ticket: ${w.ticket}</span>
+          </div>
+          <span class="tag">Хожсон</span>
+        `;
+        winnersList.appendChild(div);
+      });
+    }
+
+    const archiveList = document.getElementById("archiveList");
+    if(archiveList){
+      const byCampaign = {};
+      winners.forEach(w => { byCampaign[w.campaignId] = byCampaign[w.campaignId] || w; });
+
+      const rows = Object.values(byCampaign).slice(0,5).map(w => ({
+        title: `${w.campaignId} Draw`,
+        result: `Хожигч: ${w.ticket}`,
+        status: "Completed"
+      }));
+
+      archiveList.innerHTML = "";
+      rows.forEach(r => {
+        const div = document.createElement("div");
+        div.className = "row";
+        div.innerHTML = `
+          <div class="meta">
+            <b>${r.title}</b>
+            <span>${r.result}</span>
+          </div>
+          <span class="tag completed">${r.status}</span>
+        `;
+        archiveList.appendChild(div);
+      });
+    }
+  }
+
+  // =====================
+  // Modal (purchase)
+  // =====================
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const buyModal = document.getElementById("buyModal");
+  const modalClose = document.getElementById("modalClose");
+  const modalTitle = document.getElementById("modalTitle");
+
+  const campaignName = document.getElementById("campaignName");
+  const qty = document.getElementById("qty");
+  const phone = document.getElementById("phone");
+  const totalEl = document.getElementById("total");
+  const startPay = document.getElementById("startPay");
+  const markPaid = document.getElementById("markPaid");
+  const payBox = document.getElementById("payBox");
+
+  let currentCampaignId = "";
+  let currentCampaignTitle = "";
+  let currentCampaignPrice = 2000;
+
+  function openModal(){
+    modalBackdrop.classList.add("show");
+    buyModal.classList.add("show");
+    document.body.style.overflow = "hidden";
+  }
+  function closeModal(){
+    modalBackdrop.classList.remove("show");
+    buyModal.classList.remove("show");
+    payBox.hidden = true;
+    markPaid.hidden = true;
+    startPay.hidden = false;
+    document.body.style.overflow = "";
+  }
+
+  modalClose.addEventListener("click", closeModal);
+  modalBackdrop.addEventListener("click", closeModal);
+  document.addEventListener("keydown", (e) => { if(e.key === "Escape") { closeDrawer(); closeModal(); } });
+
+  function updateTotal(){
+    const q = Math.max(1, Number(qty.value || 1));
+    totalEl.textContent = (q * currentCampaignPrice).toLocaleString("en-US");
+  }
+  qty.addEventListener("input", updateTotal);
+  qty.addEventListener("change", updateTotal);
+
+  // User tickets (demo)
+  function randomTicketCode(){
+    const n = Math.floor(1000 + Math.random() * 9000);
+    return `LOT-${n}`;
+  }
+  function readUserTickets(){
+    try { return JSON.parse(localStorage.getItem("userTickets") || "[]"); }
+    catch { return []; }
+  }
+  function saveUserTickets(arr){
+    localStorage.setItem("userTickets", JSON.stringify(arr));
+  }
+
+  // Event delegation for buy buttons
+  document.querySelector(".campaigns").addEventListener("click", (e) => {
+    const btn = e.target.closest(".buyBtn");
+    if (!btn) return;
+
+    const card = btn.closest(".card");
+    if (!card) return;
+
+    currentCampaignId = card.getAttribute("data-campaign") || "GEN";
+    currentCampaignPrice = Number(card.getAttribute("data-price") || 2000);
+    currentCampaignTitle = (card.querySelector("h3")?.textContent || "Сугалаа").trim();
+
+    modalTitle.textContent = "Тасалбар авах";
+    campaignName.value = currentCampaignTitle;
+    phone.value = "";
+    qty.value = "1";
+    updateTotal();
+
+    payBox.hidden = true;
+    markPaid.hidden = true;
+    startPay.hidden = false;
+
+    openModal();
+  });
+
+  startPay.addEventListener("click", () => {
+    payBox.hidden = false;
+    startPay.hidden = true;
+    markPaid.hidden = false;
+  });
+
+  markPaid.addEventListener("click", async () => {
+    const q = Number(qty.value || 1);
+
+    try {
+      const res = await apiCreateOrder({
+        campaignId: currentCampaignId,
+        qty: q,
+        phone: phone.value
+      });
+
+      // Generate random tickets and save to localStorage
+      const userTickets = readUserTickets();
+      for (let i = 0; i < q; i++) {
+        const code = randomTicketCode();
+        userTickets.push({ code, campaignId: currentCampaignId });
+      }
+      saveUserTickets(userTickets);
+
+      closeModal();
+      alert(`${q} тасалбар амжилттай авлаа! Тасалбарын дугаарууд localStorage-д хадгалагдлаа.`);
+
+      // Refresh campaign list to update sold count
+      await loadEverything();
+    } catch (err) {
+      alert("Алдаа гарлаа: " + err.message);
+    }
+  });
+
+  // =====================
+  // Ticket check
+  // =====================
+  const form = document.getElementById('checkForm');
+  const input = document.getElementById('ticketInput');
+  const result = document.getElementById('checkResult');
+
+  function setResult(ok, text){
+    result.hidden = false;
+    result.textContent = text;
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (input.value || "").trim().toUpperCase();
+    if(!v) return;
+
+    const userTickets = readUserTickets().map(t => String(t.code).toUpperCase());
+    const isUserTicket = userTickets.includes(v);
+
+    const systemWinners = winnersCache.map(w => String(w.ticket).toUpperCase());
+    const isSystemWinner = systemWinners.includes(v);
+
+    if(isSystemWinner){
+      setResult(true, '🎉 Баяр хүргэе! Энэ дугаар системийн хожсон дугаар байна.');
+      return;
+    }
+    if(isUserTicket){
+      setResult(true, '✅ Таны тасалбар бүртгэлтэй байна (demo). Хожсон эсэх нь сугалаа дууссаны дараа тодорхой болно.');
+      return;
+    }
+    setResult(false, '❌ Энэ дугаар олдсонгүй. (Та тасалбар аваагүй эсвэл буруу оруулсан байж магадгүй)');
+  });
+
+  // =====================
+  // Boot
+  // =====================
+  async function loadEverything(){
+    try {
+      campaignsCache = await apiGetCampaigns();
+      renderCampaigns(campaignsCache);
+    } catch(e) {
+      document.querySelector(".campaigns").innerHTML = '<div style="color:#fecaca;font-weight:900">API-аас campaign татаж чадсангүй. Backend асаалттай эсэхийг шалгаарай.</div>';
+    }
+    try {
+      winnersCache = await apiGetWinners();
+      renderWinnersAndArchive(winnersCache);
+    } catch(e) {
+      // handle silently
+    }
+  }
+
+  loadEverything();
+</script>
+</body>
+</html>
