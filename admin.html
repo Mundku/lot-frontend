@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>LOT Admin (Demo)</title>
+  <title>LOT Admin (Authentication)</title>
   <style>
     :root{
       --bg:#0f1115; --card:#151923; --text:#e9ecf1; --muted:#a9b0c3;
@@ -51,530 +51,485 @@
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <span class="pill">LOT Admin (Demo)</span>
-        <h1 style="margin-top:8px">Campaign / Winner удирдлага (MongoDB)</h1>
-        <div style="color:var(--muted);font-weight:900;font-size:12px;margin-top:6px">
-          Admin: lotadmin / 1234 • API: http://localhost:5050
-        </div>
-      </div>
-      <div class="btns" style="margin-top:0">
-        <button class="ghost" id="btnOpenSite">Нүүр хуудас руу</button>
-        <button class="ghost" id="btnSeed">Demo data суулгах</button>
-        <button class="bad" id="btnReset">Форм цэвэрлэх</button>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <span class="pill">LOT Admin (JWT Authentication)</span>
+      <h1 style="margin-top:8px">Campaign / Winner удирдлага (MongoDB)</h1>
+      <div style="color:var(--muted);font-weight:900;font-size:12px;margin-top:6px">
+        Админ нэвтрэх шаардлагатай
       </div>
     </div>
-
-    <!-- Login -->
-    <div class="card" id="loginCard" style="margin-top:16px">
-      <h2>Нэвтрэх (demo)</h2>
-      <div class="row">
-        <div>
-          <label>Хэрэглэгчийн нэр</label>
-          <input id="u" placeholder="lotadmin" />
-        </div>
-        <div>
-          <label>Нууц үг</label>
-          <input id="p" placeholder="1234" type="password" />
-        </div>
-      </div>
-      <div class="btns">
-        <button id="btnLogin">Нэвтрэх</button>
-      </div>
-      <div class="badmsg hidden" id="loginErr">Нэвтрэх мэдээлэл буруу байна.</div>
-    </div>
-
-    <div id="app" class="hidden">
-      <div class="grid">
-
-        <!-- Dashboard -->
-        <div class="card">
-          <h2>Dashboard</h2>
-          <div class="row">
-            <div>
-              <label>Идэвхтэй campaigns</label>
-              <input id="statActive" readonly />
-            </div>
-            <div>
-              <label>Нийт campaigns</label>
-              <input id="statCount" readonly />
-            </div>
-          </div>
-          <div class="row">
-            <div>
-              <label>Нийт зарагдсан тасалбар</label>
-              <input id="statSold" readonly />
-            </div>
-            <div>
-              <label>Тооцоолсон орлого (₮)</label>
-              <input id="statRevenue" readonly />
-            </div>
-          </div>
-        </div>
-
-        <!-- Campaign form -->
-        <div class="card">
-          <h2>Campaign нэмэх / засах</h2>
-          <input id="campaignId" class="hidden" />
-
-          <label>Гарчиг</label>
-          <input id="title" placeholder="МӨРӨӨДЛИЙН БАЙШИН" />
-
-          <label>Тайлбар</label>
-          <textarea id="desc" placeholder="Товч тайлбар..."></textarea>
-
-          <div class="row">
-            <div>
-              <label>Зураг URL</label>
-              <input id="image" placeholder="https://..." />
-            </div>
-            <div>
-              <label>Төлөв</label>
-              <select id="status">
-                <option value="active">active</option>
-                <option value="paused">paused</option>
-                <option value="ended">ended</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="row">
-            <div>
-              <label>Тасалбарын үнэ (₮)</label>
-              <input id="price" type="number" value="2000" />
-            </div>
-            <div>
-              <label>Нийт тасалбар</label>
-              <input id="total" type="number" value="15000" />
-            </div>
-          </div>
-          <div class="row">
-            <div>
-              <label>Зарагдсан тасалбар</label>
-              <input id="sold" type="number" value="0" />
-            </div>
-            <div>
-              <label>Дуусах огноо</label>
-              <input id="end" placeholder="2026-02-20T20:00:00+08:00" />
-            </div>
-          </div>
-
-          <div class="btns">
-            <button id="btnSave">Хадгалах</button>
-            <button class="ghost" id="btnClear">Цэвэрлэх</button>
-          </div>
-
-          <div class="ok hidden" id="savedOk">Хадгаллаа ✅</div>
-          <div class="badmsg hidden" id="saveError"></div>
-        </div>
-
-        <!-- Winner form -->
-        <div class="card">
-          <h2>Winner нэмэх (архив/хожигчид)</h2>
-
-          <label>Campaign сонгох</label>
-          <select id="winnerCampaign"></select>
-
-          <div class="row">
-            <div>
-              <label>Тасалбарын дугаар</label>
-              <input id="ticket" placeholder="LOT-1024" />
-            </div>
-            <div>
-              <label>Хожигчийн нэр</label>
-              <input id="wname" placeholder="Номин" />
-            </div>
-          </div>
-
-          <label>Шагнал</label>
-          <input id="prize" placeholder="Бэлэн мөнгө" />
-
-          <label>Огноо (YYYY-MM-DD)</label>
-          <input id="wdate" placeholder="2026-02-10" />
-
-          <div class="btns">
-            <button id="btnAddWinner">Нэмэх</button>
-          </div>
-
-          <div class="ok hidden" id="winnerOk">Winner нэмлээ ✅</div>
-          <div class="badmsg hidden" id="winnerError"></div>
-        </div>
-      </div>
-
-      <!-- Lists -->
-      <div class="grid">
-        <div class="card">
-          <h2>Campaign жагсаалт</h2>
-          <div class="list" id="campaignList"></div>
-        </div>
-
-        <div class="card">
-          <h2>Winners жагсаалт</h2>
-          <div class="list" id="winnerList"></div>
-        </div>
-      </div>
+    <div class="btns" style="margin-top:0">
+      <button class="ghost" id="btnOpenSite">Нүүр хуудас руу</button>
+      <button class="ghost" id="btnSeed">Demo data суулгах</button>
+      <button class="bad" id="btnLogout">Гарах</button>
     </div>
   </div>
 
-  <script>
-    (function() {
-      // ===== Тохиргоо =====
-      const DEMO_USER = "lotadmin";
-      const DEMO_PASS = "1234";
-      const K_AUTH    = "lot_admin_auth";
-      const API_BASE = "https://lot-backend-1ktj.onrender.com"; // Render дээрх backend хаяг
-      const url = `${API_BASE}/api/campaigns`;  // автоматаар /api/campaigns болно
-      // DOM туслах функц
-      const $ = (id) => document.getElementById(id);
+  <!-- Login -->
+  <div class="card" id="loginCard" style="margin-top:16px">
+    <h2>Нэвтрэх</h2>
+    <div class="row">
+      <div>
+        <label>Username</label>
+        <input id="u" placeholder="lotadmin" />
+      </div>
+      <div>
+        <label>Password</label>
+        <input id="p" placeholder="1234" type="password" />
+      </div>
+    </div>
+    <div class="btns">
+      <button id="btnLogin">Нэвтрэх</button>
+    </div>
+    <div class="badmsg hidden" id="loginErr">Нэвтрэх мэдээлэл буруу байна.</div>
+  </div>
 
-      // ===== Нэвтрэх =====
-      function setAuthed(v) { localStorage.setItem(K_AUTH, v ? "1" : "0"); }
-      function isAuthed() { return localStorage.getItem(K_AUTH) === "1"; }
+  <div id="app" class="hidden">
+    <div class="grid">
+      <!-- Dashboard -->
+      <div class="card" style="margin-top:16px">
+        <h2>Dashboard</h2>
+        <div class="row">
+          <div>
+            <label>Active campaigns</label>
+            <input id="statActive" readonly />
+          </div>
+          <div>
+            <label>Total campaigns</label>
+            <input id="statCount" readonly />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Total tickets sold</label>
+            <input id="statSold" readonly />
+          </div>
+          <div>
+            <label>Estimated revenue (₮)</label>
+            <input id="statRevenue" readonly />
+          </div>
+        </div>
+      </div>
 
-      function showApp() {
-        $("loginCard").classList.add("hidden");
-        $("app").classList.remove("hidden");
-        renderAll();
-      }
-      function showLogin() {
-        $("loginCard").classList.remove("hidden");
-        $("app").classList.add("hidden");
-      }
+      <!-- Campaign form -->
+      <div class="card">
+        <h2>Campaign нэмэх / засах</h2>
+        <input id="campaignId" class="hidden" />
 
-      $("btnLogin").addEventListener("click", () => {
-        const u = $("u").value.trim();
-        const p = $("p").value.trim();
-        if (u === DEMO_USER && p === DEMO_PASS) {
-          setAuthed(true);
-          $("loginErr").classList.add("hidden");
-          showApp();
-        } else {
-          $("loginErr").classList.remove("hidden");
-        }
+        <label>Title</label>
+        <input id="title" placeholder="МӨРӨӨДЛИЙН БАЙШИН" />
+
+        <label>Description</label>
+        <textarea id="desc" placeholder="Товч тайлбар..."></textarea>
+
+        <div class="row">
+          <div>
+            <label>Image URL</label>
+            <input id="image" placeholder="https://..." />
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="status">
+              <option value="active">active</option>
+              <option value="paused">paused</option>
+              <option value="ended">ended</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Ticket price (₮)</label>
+            <input id="price" type="number" value="2000" />
+          </div>
+          <div>
+            <label>Total tickets</label>
+            <input id="total" type="number" value="15000" />
+            <label>Sold tickets (зарагдсан)</label>
+            <input id="sold" type="number" value="0" />
+          </div>
+        </div>
+
+        <label>End datetime (ISO / local)</label>
+        <input id="end" placeholder="2026-02-20T20:00:00+08:00" />
+
+        <div class="btns">
+          <button id="btnSave">Хадгалах</button>
+          <button class="ghost" id="btnClear">Цэвэрлэх</button>
+        </div>
+
+        <div class="ok hidden" id="savedOk">Хадгаллаа ✅</div>
+      </div>
+
+      <!-- Winner form -->
+      <div class="card">
+        <h2>Winner нэмэх (архив/хожигчид)</h2>
+
+        <label>Campaign сонгох</label>
+        <select id="winnerCampaign"></select>
+
+        <div class="row">
+          <div>
+            <label>Ticket code</label>
+            <input id="ticket" placeholder="LOT-1024" />
+          </div>
+          <div>
+            <label>Winner name (optional)</label>
+            <input id="wname" placeholder="Номин" />
+          </div>
+        </div>
+
+        <label>Prize name</label>
+        <input id="prize" placeholder="Бэлэн мөнгө" />
+
+        <label>Date (YYYY-MM-DD)</label>
+        <input id="wdate" placeholder="2026-02-10" />
+
+        <div class="btns">
+          <button id="btnAddWinner">Нэмэх</button>
+        </div>
+
+        <div class="ok hidden" id="winnerOk">Winner нэмлээ ✅</div>
+      </div>
+    </div>
+
+    <!-- Lists -->
+    <div class="grid">
+      <div class="card">
+        <h2>Campaign жагсаалт</h2>
+        <div class="list" id="campaignList"></div>
+      </div>
+      <div class="card">
+        <h2>Winners жагсаалт</h2>
+        <div class="list" id="winnerList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===================== CONFIG =====================
+  const API_BASE = "https://lot-backend-1ktj.onrender.com";
+  const K_AUTH = "lot_admin_auth";
+
+  const $ = (id) => document.getElementById(id);
+
+  // ===================== TOKEN & AUTH =====================
+  function setAuthed(v) { localStorage.setItem(K_AUTH, v ? "1" : "0"); }
+  function isAuthed() { return localStorage.getItem(K_AUTH) === "1"; }
+
+  function showApp() {
+    $("loginCard").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    renderAll();
+  }
+  function showLogin() {
+    $("loginCard").classList.remove("hidden");
+    $("app").classList.add("hidden");
+  }
+
+  // ===================== API REQUEST with TOKEN =====================
+  async function apiRequest(endpoint, options = {}) {
+    const token = localStorage.getItem("token");
+    const headers = {
+      "Content-Type": "application/json",
+      ...options.headers
+    };
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      ...options,
+      headers
+    });
+
+    if (res.status === 401) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      localStorage.removeItem(K_AUTH);
+      showLogin();
+      throw new Error("Нэвтрэлтийн хугацаа дууссан. Дахин нэвтэрнэ үү.");
+    }
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || `API алдаа: ${res.status}`);
+    }
+    return res.json();
+  }
+
+  // ===================== API FUNCTIONS =====================
+  async function apiGetCampaigns() {
+    return apiRequest("/api/campaigns");
+  }
+  async function apiSaveCampaign(c) {
+    return apiRequest("/api/campaigns", {
+      method: "POST",
+      body: JSON.stringify(c)
+    });
+  }
+  async function apiDeleteCampaign(id) {
+    return apiRequest(`/api/campaigns/${id}`, { method: "DELETE" });
+  }
+  async function apiGetWinners() {
+    return apiRequest("/api/winners");
+  }
+  async function apiAddWinner(w) {
+    return apiRequest("/api/winners", {
+      method: "POST",
+      body: JSON.stringify(w)
+    });
+  }
+  async function apiDeleteWinner(id) {
+    return apiRequest(`/api/winners/${id}`, { method: "DELETE" });
+  }
+  async function apiSeed() {
+    const token = localStorage.getItem("token");
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    const res = await fetch(`${API_BASE}/api/seed`, { method: "POST", headers });
+    if (!res.ok) throw new Error("Seed failed");
+    return res.json();
+  }
+
+  // ===================== LOGIN =====================
+  $("btnLogin").addEventListener("click", async () => {
+    const username = $("u").value.trim();
+    const password = $("p").value.trim();
+    if (!username || !password) {
+      $("loginErr").textContent = "Нэвтрэх нэр болон нууц үгээ оруулна уу";
+      $("loginErr").classList.remove("hidden");
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
       });
-
-      // ===== API туслахууд (алдаа зохицуулалттай) =====
-      async function apiRequest(url, options = {}) {
-        try {
-          const res = await fetch(url, options);
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-          return data;
-        } catch (err) {
-          console.error(`API алдаа (${url}):`, err);
-          throw err;
-        }
+      const data = await res.json();
+      if (res.ok && data.token) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify({ username: data.username, role: data.role }));
+        setAuthed(true);
+        $("loginErr").classList.add("hidden");
+        showApp();
+      } else {
+        $("loginErr").textContent = data.error || "Нэвтрэх мэдээлэл буруу байна.";
+        $("loginErr").classList.remove("hidden");
       }
+    } catch (err) {
+      $("loginErr").textContent = "Сервертэй холбогдоход алдаа гарлаа.";
+      $("loginErr").classList.remove("hidden");
+    }
+  });
 
-      // Campaigns
-      async function apiGetCampaigns() {
-        return apiRequest(`${API_BASE}/api/campaigns`, { cache: "no-store" });
+  // ===================== LOGOUT =====================
+  $("btnLogout").addEventListener("click", () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setAuthed(false);
+    showLogin();
+    $("u").value = "";
+    $("p").value = "";
+  });
+
+  // ===================== OTHER UI =====================
+  $("btnOpenSite").addEventListener("click", () => location.href = "index.html");
+  $("btnClear").addEventListener("click", () => {
+    $("campaignId").value = "";
+    $("title").value = "";
+    $("desc").value = "";
+    $("image").value = "";
+    $("status").value = "active";
+    $("price").value = 2000;
+    $("total").value = 15000;
+    $("sold").value = 0;
+    $("end").value = "";
+  });
+
+  $("btnSeed").addEventListener("click", async () => {
+    try {
+      await apiSeed();
+      alert("Demo data суулгалаа ✅");
+      renderAll();
+    } catch (e) {
+      alert("Seed амжилтгүй. Та админаар нэвтэрсэн эсэхээ шалгаарай.");
+    }
+  });
+
+  $("btnSave").addEventListener("click", async () => {
+    const c = {
+      id: ($("campaignId").value || "").trim().toUpperCase(),
+      title: $("title").value.trim(),
+      desc: $("desc").value.trim(),
+      image: $("image").value.trim(),
+      status: $("status").value,
+      price: Number($("price").value || 0),
+      total: Number($("total").value || 0),
+      sold: Number($("sold").value || 0),
+      end: $("end").value.trim()
+    };
+    if (!c.title) return alert("Title бөглөнө үү");
+    if (!c.id) c.id = c.title.replace(/\s+/g, "_").toUpperCase();
+
+    try {
+      await apiSaveCampaign(c);
+      $("savedOk").classList.remove("hidden");
+      setTimeout(() => $("savedOk").classList.add("hidden"), 900);
+      $("btnClear").click();
+      renderAll();
+    } catch (e) {
+      alert("Campaign хадгалалт амжилтгүй: " + e.message);
+    }
+  });
+
+  $("btnAddWinner").addEventListener("click", async () => {
+    const campaignId = $("winnerCampaign").value;
+    if (!campaignId) return alert("Эхлээд campaign сонгоно уу");
+
+    const w = {
+      campaignId,
+      ticket: $("ticket").value.trim().toUpperCase(),
+      name: $("wname").value.trim() || "Хэрэглэгч",
+      prize: $("prize").value.trim() || "Шагнал",
+      date: $("wdate").value.trim() || new Date().toISOString().slice(0,10)
+    };
+    if (!w.ticket) return alert("Ticket code оруулна уу");
+
+    try {
+      await apiAddWinner(w);
+      $("winnerOk").classList.remove("hidden");
+      setTimeout(() => $("winnerOk").classList.add("hidden"), 900);
+      $("ticket").value = "";
+      $("wname").value = "";
+      $("prize").value = "";
+      renderAll();
+    } catch (e) {
+      alert("Winner нэмэхэд алдаа: " + e.message);
+    }
+  });
+
+  // ===================== RENDER =====================
+  async function fillWinnerCampaignSelect() {
+    const sel = $("winnerCampaign");
+    try {
+      const cs = await apiGetCampaigns();
+      sel.innerHTML = cs.length
+        ? cs.map(c => `<option value="${c.id}">${c.title} (${c.id})</option>`).join("")
+        : `<option value="">(campaign алга)</option>`;
+    } catch(e) {
+      sel.innerHTML = `<option value="">(API алдаа)</option>`;
+    }
+  }
+
+  async function renderCampaignList() {
+    const el = $("campaignList");
+    try {
+      const cs = await apiGetCampaigns();
+      if (!cs.length) {
+        el.innerHTML = `<div style="color:var(--muted);font-weight:900">Campaign байхгүй байна. "Demo data суулгах" дарж болно.</div>`;
+        return;
       }
-      async function apiSaveCampaign(c) {
-        return apiRequest(`${API_BASE}/api/campaigns`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(c)
-        });
+      el.innerHTML = cs.map(c => `
+        <div class="item">
+          <div class="meta">
+            <b>${c.title}</b>
+            <small>ID: ${c.id} • ${c.status} • sold: ${(c.sold||0).toLocaleString()} / ${(c.total||0).toLocaleString()} • price: ${(c.price||0).toLocaleString()}₮</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="tag">${c.status}</span>
+            <button class="ghost" onclick="editCampaign('${c.id}')">Edit</button>
+            <button class="bad" onclick="deleteCampaign('${c.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+
+      const active = cs.filter(c => c.status === "active").length;
+      const totalSold = cs.reduce((acc, c) => acc + (c.sold || 0), 0);
+      const totalRevenue = cs.reduce((acc, c) => acc + (c.sold || 0) * (c.price || 0), 0);
+      $("statActive").value = active;
+      $("statCount").value = cs.length;
+      $("statSold").value = totalSold.toLocaleString();
+      $("statRevenue").value = totalRevenue.toLocaleString();
+    } catch(e) {
+      el.innerHTML = `<div style="color:#fecaca;font-weight:900">API-аас campaign татаж чадсангүй.</div>`;
+    }
+  }
+
+  async function renderWinnerList() {
+    const el = $("winnerList");
+    try {
+      const ws = await apiGetWinners();
+      if (!ws.length) {
+        el.innerHTML = `<div style="color:var(--muted);font-weight:900">Winner алга.</div>`;
+        return;
       }
-      async function apiDeleteCampaign(id) {
-        return apiRequest(`${API_BASE}/api/campaigns/${encodeURIComponent(id)}`, {
-          method: "DELETE"
-        });
-      }
+      el.innerHTML = ws.slice(0,50).map(w => `
+        <div class="item">
+          <div class="meta">
+            <b>${w.name} • ${w.prize}</b>
+            <small>${w.date} • Ticket: ${w.ticket} • Campaign: ${w.campaignId}</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="tag">winner</span>
+            <button class="bad" onclick="deleteWinnerApi('${w.id}')">Remove</button>
+          </div>
+        </div>
+      `).join("");
+    } catch(e) {
+      el.innerHTML = `<div style="color:#fecaca;font-weight:900">API-аас winners татаж чадсангүй.</div>`;
+    }
+  }
 
-      // Winners
-      async function apiGetWinners() {
-        return apiRequest(`${API_BASE}/api/winners`, { cache: "no-store" });
-      }
-      async function apiAddWinner(w) {
-        return apiRequest(`${API_BASE}/api/winners`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(w)
-        });
-      }
-      async function apiDeleteWinner(id) {
-        return apiRequest(`${API_BASE}/api/winners/${encodeURIComponent(id)}`, {
-          method: "DELETE"
-        });
-      }
+  async function renderAll() {
+    await fillWinnerCampaignSelect();
+    await renderCampaignList();
+    await renderWinnerList();
+  }
 
-      // Seed
-      async function apiSeed() {
-        return apiRequest(`${API_BASE}/api/seed`, { method: "POST" });
-      }
+  window.editCampaign = async (id) => {
+    const cs = await apiGetCampaigns();
+    const c = cs.find(x => x.id === id);
+    if (!c) return;
+    $("campaignId").value = c.id;
+    $("title").value = c.title || "";
+    $("desc").value = c.desc || "";
+    $("image").value = c.image || "";
+    $("status").value = c.status || "active";
+    $("price").value = c.price ?? 2000;
+    $("total").value = c.total ?? 15000;
+    $("sold").value = c.sold ?? 0;
+    $("end").value = c.end || "";
+    window.scrollTo({top: 0, behavior: "smooth"});
+  };
 
-      // ===== Dashboard статистик =====
-      async function updateDashboard() {
-        try {
-          const campaigns = await apiGetCampaigns();
-          const activeCount = campaigns.filter(c => c.status === "active").length;
-          const totalSold = campaigns.reduce((sum, c) => sum + (c.sold || 0), 0);
-          const totalRevenue = campaigns.reduce((sum, c) => sum + (c.sold || 0) * (c.price || 0), 0);
+  window.deleteCampaign = async (id) => {
+    if (!confirm("Campaign устгах уу?")) return;
+    try {
+      await apiDeleteCampaign(id);
+      renderAll();
+    } catch(e) {
+      alert("Устгахад алдаа: " + e.message);
+    }
+  };
 
-          $("statActive").value = activeCount;
-          $("statCount").value = campaigns.length;
-          $("statSold").value = totalSold.toLocaleString();
-          $("statRevenue").value = totalRevenue.toLocaleString() + "₮";
-        } catch (err) {
-          console.error("Dashboard update failed:", err);
-        }
-      }
+  window.deleteWinnerApi = async (id) => {
+    if (!confirm("Winner устгах уу?")) return;
+    try {
+      await apiDeleteWinner(id);
+      renderAll();
+    } catch(e) {
+      alert("Устгахад алдаа: " + e.message);
+    }
+  };
 
-      // ===== Campaign удирдлага =====
-      function clearCampaignForm() {
-        $("campaignId").value = "";
-        $("title").value = "";
-        $("desc").value = "";
-        $("image").value = "";
-        $("status").value = "active";
-        $("price").value = "2000";
-        $("total").value = "15000";
-        $("sold").value = "0";
-        $("end").value = "";
-        $("savedOk").classList.add("hidden");
-        $("saveError").classList.add("hidden");
-      }
-
-      $("btnClear").addEventListener("click", clearCampaignForm);
-      $("btnReset").addEventListener("click", () => {
-        if (confirm("Формыг цэвэрлэх үү? (API өгөгдөл устгахгүй)")) {
-          clearCampaignForm();
-        }
-      });
-
-      $("btnSave").addEventListener("click", async () => {
-        // Үндсэн утгуудыг цуглуулах
-        let id = $("campaignId").value.trim();
-        const title = $("title").value.trim();
-        const desc = $("desc").value.trim();
-        const image = $("image").value.trim();
-        const status = $("status").value;
-        const price = Number($("price").value) || 0;
-        const total = Number($("total").value) || 0;
-        const sold = Number($("sold").value) || 0;
-        const end = $("end").value.trim();
-
-        if (!title) {
-          alert("Гарчиг оруулна уу");
-          return;
-        }
-
-        // Хэрэв ID хоосон бол гарчигаас автомат ID үүсгэх (том үсгээр)
-        if (!id) {
-          id = title.replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_]/g, "").toUpperCase();
-          if (!id) id = "CAMPAIGN_" + Date.now();
-        }
-
-        const campaign = { id, title, desc, image, status, price, total, sold, end };
-
-        try {
-          await apiSaveCampaign(campaign);
-          $("savedOk").classList.remove("hidden");
-          $("saveError").classList.add("hidden");
-          setTimeout(() => $("savedOk").classList.add("hidden"), 2000);
-          clearCampaignForm();
-          await renderAll();
-        } catch (err) {
-          $("saveError").textContent = "Алдаа: " + err.message;
-          $("saveError").classList.remove("hidden");
-        }
-      });
-
-      // Засварлах (campaign дээр Edit товч дархад дуудагдана)
-      window.editCampaign = async (id) => {
-        try {
-          const campaigns = await apiGetCampaigns();
-          const c = campaigns.find(x => x.id === id);
-          if (!c) return;
-
-          $("campaignId").value = c.id || "";
-          $("title").value = c.title || "";
-          $("desc").value = c.desc || "";
-          $("image").value = c.image || "";
-          $("status").value = c.status || "active";
-          $("price").value = c.price ?? 2000;
-          $("total").value = c.total ?? 15000;
-          $("sold").value = c.sold ?? 0;
-          $("end").value = c.end || "";
-
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } catch (err) {
-          alert("Campaign мэдээлэл авахад алдаа гарлаа: " + err.message);
-        }
-      };
-
-      // Устгах (campaign дээр Delete товч дархад дуудагдана)
-      window.deleteCampaign = async (id) => {
-        if (!confirm("Энэ campaign-г устгах уу?")) return;
-        try {
-          await apiDeleteCampaign(id);
-          await renderAll();
-        } catch (err) {
-          alert("Устгахад алдаа гарлаа: " + err.message);
-        }
-      };
-
-      // ===== Winner удирдлага =====
-      $("btnAddWinner").addEventListener("click", async () => {
-        const campaignId = $("winnerCampaign").value;
-        if (!campaignId) {
-          alert("Эхлээд campaign сонгоно уу");
-          return;
-        }
-
-        const ticket = $("ticket").value.trim().toUpperCase();
-        if (!ticket) {
-          alert("Тасалбарын дугаар оруулна уу");
-          return;
-        }
-
-        const winner = {
-          campaignId,
-          ticket,
-          name: $("wname").value.trim() || "Хэрэглэгч",
-          prize: $("prize").value.trim() || "Шагнал",
-          date: $("wdate").value.trim() || new Date().toISOString().slice(0, 10)
-        };
-
-        try {
-          await apiAddWinner(winner);
-          $("winnerOk").classList.remove("hidden");
-          $("winnerError").classList.add("hidden");
-          setTimeout(() => $("winnerOk").classList.add("hidden"), 2000);
-
-          $("ticket").value = "";
-          $("wname").value = "";
-          $("prize").value = "";
-          $("wdate").value = "";
-
-          await renderAll();
-        } catch (err) {
-          $("winnerError").textContent = "Алдаа: " + err.message;
-          $("winnerError").classList.remove("hidden");
-        }
-      });
-
-      window.deleteWinnerApi = async (id) => {
-        if (!confirm("Winner устгах уу?")) return;
-        try {
-          await apiDeleteWinner(id);
-          await renderAll();
-        } catch (err) {
-          alert("Устгахад алдаа гарлаа: " + err.message);
-        }
-      };
-
-      // ===== Дүрслэл (Render) =====
-      async function fillWinnerCampaignSelect() {
-        const sel = $("winnerCampaign");
-        try {
-          const campaigns = await apiGetCampaigns();
-          if (campaigns.length) {
-            sel.innerHTML = campaigns.map(c => `<option value="${c.id}">${c.title} (${c.id})</option>`).join("");
-          } else {
-            sel.innerHTML = '<option value="">(Campaign байхгүй)</option>';
-          }
-        } catch (err) {
-          sel.innerHTML = '<option value="">(API алдаа)</option>';
-        }
-      }
-
-      async function renderCampaignList() {
-        const el = $("campaignList");
-        try {
-          const campaigns = await apiGetCampaigns();
-          if (!campaigns.length) {
-            el.innerHTML = '<div style="color:var(--muted);font-weight:900">Campaign байхгүй байна. "Demo data суулгах" товч дарна уу.</div>';
-            return;
-          }
-
-          el.innerHTML = campaigns.map(c => {
-            const sold = c.sold || 0;
-            const total = c.total || 0;
-            const remaining = total - sold;
-            return `
-              <div class="item">
-                <div class="meta">
-                  <b>${c.title}</b>
-                  <small>ID: ${c.id} • Төлөв: ${c.status} • Зарагдсан: ${sold.toLocaleString()} / ${total.toLocaleString()} • Үнэ: ${(c.price || 0).toLocaleString()}₮ • Үлдсэн: ${remaining.toLocaleString()}</small>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap">
-                  <span class="tag">${c.status}</span>
-                  <button class="ghost" onclick="editCampaign('${c.id}')">Edit</button>
-                  <button class="bad" onclick="deleteCampaign('${c.id}')">Delete</button>
-                </div>
-              </div>
-            `;
-          }).join("");
-        } catch (err) {
-          el.innerHTML = `<div style="color:#fecaca;font-weight:900">API-аас campaign татаж чадсангүй: ${err.message}</div>`;
-        }
-      }
-
-      async function renderWinnerList() {
-        const el = $("winnerList");
-        try {
-          const winners = await apiGetWinners();
-          if (!winners.length) {
-            el.innerHTML = '<div style="color:var(--muted);font-weight:900">Winner алга.</div>';
-            return;
-          }
-
-          el.innerHTML = winners.slice(0, 50).map(w => {
-            // Огноог форматлах (Монгол формат)
-            const date = w.date ? w.date.split('T')[0] : '';
-            return `
-              <div class="item">
-                <div class="meta">
-                  <b>${w.name} • ${w.prize}</b>
-                  <small>${date} • Тасалбар: ${w.ticket} • Campaign: ${w.campaignId}</small>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap">
-                  <span class="tag">winner</span>
-                  <button class="bad" onclick="deleteWinnerApi('${w.id}')">Remove</button>
-                </div>
-              </div>
-            `;
-          }).join("");
-        } catch (err) {
-          el.innerHTML = `<div style="color:#fecaca;font-weight:900">API-аас winners татаж чадсангүй: ${err.message}</div>`;
-        }
-      }
-
-      async function renderAll() {
-        await Promise.all([
-          fillWinnerCampaignSelect(),
-          renderCampaignList(),
-          renderWinnerList(),
-          updateDashboard()
-        ]);
-      }
-
-      // ===== Дээд товчнууд =====
-      $("btnOpenSite").addEventListener("click", () => location.href = "index.html");
-
-      $("btnSeed").addEventListener("click", async () => {
-        try {
-          await apiSeed();
-          alert("✅ Demo өгөгдөл амжилттай суулгалаа.");
-          await renderAll();
-        } catch (err) {
-          alert("❌ Seed амжилтгүй: " + err.message);
-        }
-      });
-
-      // ===== Эхлүүлэх =====
-      if (isAuthed()) showApp(); else showLogin();
-
-      // Глобалд функцүүдийг ил гаргах (onclick ажиллахад)
-      window.editCampaign = editCampaign;
-      window.deleteCampaign = deleteCampaign;
-      window.deleteWinnerApi = deleteWinnerApi;
-    })();
-  </script>
+  // INIT
+  if (isAuthed()) showApp(); else showLogin();
+</script>
 </body>
 </html>
